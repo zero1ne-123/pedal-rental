@@ -1,0 +1,68 @@
+### 1. Главная страница (200 HTML)
+GET http://localhost:3000/
+
+### 2. Все велосипеды (200)
+GET http://localhost:3000/bikes
+
+### 3. Фильтр велосипедов по типу (200)
+GET http://localhost:3000/bikes?type=mountain
+
+### 4. Один велосипед по ID (200)
+GET http://localhost:3000/bikes/1
+
+### 5. Несуществующий велосипед (404)
+GET http://localhost:3000/bikes/999
+
+### 6. Все заявки (200)
+GET http://localhost:3000/rentals
+
+### 7. Ошибка 400: короткое имя клиента
+POST http://localhost:3000/rentals
+Content-Type: application/json
+
+{ "customerName": "О", "bikeId": 1, "hourCount": 3, "isWeekend": false, "needsHelmet": false }
+
+### 8. Ошибка 400: hourCount передан строкой
+POST http://localhost:3000/rentals
+Content-Type: application/json
+
+{ "customerName": "Ольга", "bikeId": 1, "hourCount": "3", "isWeekend": false, "needsHelmet": false }
+
+### 9. Ошибка 400: hourCount вне диапазона 1..8
+POST http://localhost:3000/rentals
+Content-Type: application/json
+
+{ "customerName": "Ольга", "bikeId": 1, "hourCount": 9, "isWeekend": false, "needsHelmet": false }
+
+### 10. Ошибка 400: несуществующий bikeId
+POST http://localhost:3000/rentals
+Content-Type: application/json
+
+{ "customerName": "Ольга", "bikeId": 99, "hourCount": 3, "isWeekend": false, "needsHelmet": false }
+
+### 11. Ошибка 409: велосипед изначально занят (bikeId: 2)
+POST http://localhost:3000/rentals
+Content-Type: application/json
+
+{ "customerName": "Ольга", "bikeId": 2, "hourCount": 2, "isWeekend": false, "needsHelmet": false }
+
+### 12. Успешное создание заявки (201, totalPrice: 405)
+POST http://localhost:3000/rentals
+Content-Type: application/json
+
+{ "customerName": "Ольга", "bikeId": 1, "hourCount": 3, "isWeekend": false, "needsHelmet": false, "totalPrice": 1 }
+
+### 13. Ошибка 409: повторная аренда того же велосипеда (bikeId: 1)
+POST http://localhost:3000/rentals
+Content-Type: application/json
+
+{ "customerName": "Иван", "bikeId": 1, "hourCount": 2, "isWeekend": true, "needsHelmet": true }
+
+### 14. Успешная заявка: выходной + шлем (201, totalPrice: 950)
+POST http://localhost:3000/rentals
+Content-Type: application/json
+
+{ "customerName": "Иван", "bikeId": 3, "hourCount": 4, "isWeekend": true, "needsHelmet": true }
+
+### 15. Неизвестный маршрут (404)
+GET http://localhost:3000/unknown
