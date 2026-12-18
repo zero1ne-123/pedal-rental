@@ -1,0 +1,393 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Педаль — городской велопрокат и API сервиса</title>
+  <style>
+    :root {
+      --primary: #16a34a;
+      --primary-dark: #15803d;
+      --primary-light: #dcfce7;
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --text: #0f172a;
+      --muted: #475569;
+      --border: #e2e8f0;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+    }
+
+    .container {
+      max-width: 1040px;
+      margin: 0 auto;
+      padding: 0 24px;
+    }
+
+    /* Шапка сайта */
+    header {
+      background-color: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 18px 0;
+      position: sticky;
+      top: 0;
+      z-index: 10;
+    }
+
+    .header-inner {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .logo {
+      font-size: 22px;
+      font-weight: 800;
+      color: var(--text);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .logo-badge {
+      background: var(--primary);
+      color: #fff;
+      padding: 4px 10px;
+      border-radius: 8px;
+      font-size: 16px;
+    }
+
+    nav a {
+      color: var(--muted);
+      text-decoration: none;
+      font-weight: 500;
+      margin-left: 24px;
+      font-size: 15px;
+    }
+
+    nav a:hover {
+      color: var(--primary);
+    }
+
+    /* Главный экран (Hero) */
+    .hero {
+      background: linear-gradient(135deg, #064e3b 0%, #15803d 100%);
+      color: #ffffff;
+      padding: 64px 0;
+      border-radius: 0 0 24px 24px;
+      margin-bottom: 48px;
+    }
+
+    .hero-tag {
+      display: inline-block;
+      background: rgba(255, 255, 255, 0.16);
+      padding: 6px 14px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 600;
+      margin-bottom: 16px;
+    }
+
+    .hero h1 {
+      font-size: 38px;
+      line-height: 1.2;
+      margin-bottom: 16px;
+      max-width: 680px;
+    }
+
+    .hero p {
+      font-size: 17px;
+      color: #dcfce7;
+      max-width: 640px;
+    }
+
+    /* Секции */
+    section {
+      margin-bottom: 52px;
+    }
+
+    .section-title {
+      font-size: 24px;
+      margin-bottom: 8px;
+    }
+
+    .section-subtitle {
+      color: var(--muted);
+      margin-bottom: 24px;
+      font-size: 15px;
+    }
+
+    /* Карточки парка велосипедов */
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 20px;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 24px;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
+    }
+
+    .card-type {
+      display: inline-block;
+      background: var(--primary-light);
+      color: var(--primary-dark);
+      font-size: 12px;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 6px;
+      margin-bottom: 12px;
+      text-transform: uppercase;
+    }
+
+    .card h3 {
+      font-size: 19px;
+      margin-bottom: 8px;
+    }
+
+    .card p {
+      color: var(--muted);
+      font-size: 14px;
+      margin-bottom: 16px;
+    }
+
+    .price {
+      font-size: 20px;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .price span {
+      font-size: 14px;
+      font-weight: 400;
+      color: var(--muted);
+    }
+
+    /* Правила расчёта */
+    .rules-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 24px 28px;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 20px;
+    }
+
+    .rule-item strong {
+      display: block;
+      font-size: 16px;
+      margin-bottom: 4px;
+      color: var(--primary-dark);
+    }
+
+    .rule-item span {
+      font-size: 14px;
+      color: var(--muted);
+    }
+
+    /* Таблица API */
+    .table-wrap {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      overflow: hidden;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+
+    th, td {
+      padding: 14px 18px;
+      text-align: left;
+      border-bottom: 1px solid var(--border);
+      font-size: 14px;
+    }
+
+    tr:last-child td {
+      border-bottom: none;
+    }
+
+    th {
+      background-color: #f1f5f9;
+      font-weight: 600;
+      color: var(--muted);
+      text-transform: uppercase;
+      font-size: 12px;
+      letter-spacing: 0.04em;
+    }
+
+    .method {
+      display: inline-block;
+      padding: 3px 8px;
+      border-radius: 6px;
+      font-weight: 700;
+      font-size: 12px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    }
+
+    .method-get {
+      background: #dbeafe;
+      color: #1d4ed8;
+    }
+
+    .method-post {
+      background: #dcfce7;
+      color: #15803d;
+    }
+
+    code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      background: #f1f5f9;
+      padding: 3px 7px;
+      border-radius: 6px;
+      font-size: 13px;
+      color: #0f172a;
+    }
+
+    /* Подвал */
+    footer {
+      border-top: 1px solid var(--border);
+      padding: 28px 0;
+      text-align: center;
+      color: var(--muted);
+      font-size: 14px;
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="container header-inner">
+      <div class="logo">
+        <span class="logo-badge">🚲</span>
+        <span>Педаль</span>
+      </div>
+      <nav>
+        <a href="#fleet">Велопарк</a>
+        <a href="#rules">Тарифы</a>
+        <a href="#api">Документация API</a>
+      </nav>
+    </div>
+  </header>
+
+  <div class="hero">
+    <div class="container">
+      <span class="hero-tag">Backend API • Node.js &amp; Express</span>
+      <h1>Сервис проката велосипедов «Педаль»</h1>
+      <p>
+        Серверная платформа для управления велопарком и бронирования поездок.
+        Сервис автоматически проверяет доступность велосипедов, рассчитывает итоговую стоимость
+        с учётом скидок и сохраняет заявки в файловое хранилище.
+      </p>
+    </div>
+  </div>
+
+  <main class="container">
+
+    <section id="fleet">
+      <h2 class="section-title">Категории нашего велопарка</h2>
+      <p class="section-subtitle">В каталоге представлены модели для прогулок по городу, бездорожья и детей</p>
+      <div class="grid-3">
+        <div class="card">
+          <span class="card-type">city</span>
+          <h3>Городские модели</h3>
+          <p>Комфортные велосипеды Classic и Comfort для неспешных поездок по паркам и велодорожкам.</p>
+          <div class="price">от 150 ₽ <span>/ час</span></div>
+        </div>
+        <div class="card">
+          <span class="card-type">mountain</span>
+          <h3>Горные велосипеды</h3>
+          <p>Надёжные Trail и Pro с амортизацией для пересечённой местности и активного катания.</p>
+          <div class="price">от 250 ₽ <span>/ час</span></div>
+        </div>
+        <div class="card">
+          <span class="card-type">kids</span>
+          <h3>Детская линейка</h3>
+          <p>Лёгкие и безопасные модели Junior и Mini для юных велосипедистов.</p>
+          <div class="price">от 80 ₽ <span>/ час</span></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="rules">
+      <h2 class="section-title">Условия проката и расчёт стоимости</h2>
+      <p class="section-subtitle">Сервер самостоятельно вычисляет цену заявки по следующим правилам</p>
+      <div class="rules-box">
+        <div class="rule-item">
+          <strong>Срок аренды</strong>
+          <span>От 1 до 8 часов (принимаются только целые числа).</span>
+        </div>
+        <div class="rule-item">
+          <strong>Скидки за длительность</strong>
+          <span>1 час — без скидки; 2–3 часа — скидка 10%; от 4 часов — скидка 20%.</span>
+        </div>
+        <div class="rule-item">
+          <strong>Выходной день</strong>
+          <span>+100 ₽ к итоговой стоимости заказа после применения скидки.</span>
+        </div>
+        <div class="rule-item">
+          <strong>Защитный шлем</strong>
+          <span>+50 ₽ за весь период проката при необходимости.</span>
+        </div>
+      </div>
+    </section>
+
+    <section id="api">
+      <h2 class="section-title">Маршруты REST API</h2>
+      <p class="section-subtitle">Все ответы и сообщения об ошибках возвращаются в формате JSON</p>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Метод</th>
+              <th>Эндпоинт</th>
+              <th>Назначение</th>
+              <th>Успешный код</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><span class="method method-get">GET</span></td>
+              <td><code>/</code></td>
+              <td>Главная информационная страница сервиса</td>
+              <td><code>200 OK</code></td>
+            </tr>
+            <tr>
+              <td><span class="method method-get">GET</span></td>
+              <td><code>/bikes</code></td>
+              <td>Список всех велосипедов. Поддерживает фильтр <code>?type=city|mountain|kids</code></td>
+              <td><code>200 OK</code></td>
+            </tr>
+            <tr>
+              <td><span class="method method-get">GET</span></td>
+              <td><code>/bikes/:id</code></td>
+              <td>Детальная информация о конкретном велосипеде по ID</td>
+              <td><code>200 OK</code></td>
+            </tr>
+            <tr>
+              <td><span class="method method-get">GET</span></td>
+              <td><code>/rentals</code></td>
+              <td>Список всех оформленных заявок из <code>data/rentals.json</code></td>
+              <td><code>200 OK</code></td>
+            </tr>
+            <tr>
+              <td><span class="method method-post">POST</span></td>
